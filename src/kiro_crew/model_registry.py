@@ -1584,7 +1584,10 @@ def _is_family_alias_of(model_id: str, key: str) -> bool:
     alias = (model_id or "").strip().lower()
     if not alias or any(ch in "0123456789" for ch in alias):
         return False
-    return any(a.lower() == alias for a in _REGISTRY.get(key, {}).get("aliases", []))
+    row = _REGISTRY.get(key, {})
+    return any(
+        a.lower() == alias for a in (*row.get("aliases", []), *row.get("claude_code_aliases", []))
+    )
 
 
 _VERSION_TAIL_RE = re.compile(r"(?::\d+|-v\d+(?::\d+)?|-\d{6,})$", re.ASCII)
